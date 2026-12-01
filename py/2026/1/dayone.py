@@ -1,36 +1,51 @@
-import os
 import time
 import math
+from collections import Counter
+from heapq import nlargest, nsmallest
+from contextlib import contextmanager
+from pathlib import Path
 
-start_time = time.perf_counter()
+HERE = Path(__file__).parent
 
-here = os.path.dirname(os.path.abspath(__file__))
-testfilepath = os.path.join(here, "test.txt")
-testfile = open(testfilepath, "r")
-inputfilepath = os.path.join(here, "input.txt")
-inputfile = open(inputfilepath, "r")
+@contextmanager
+def timed(label):
+    start = time.perf_counter()
+    yield
+    print(f"{label}: {time.perf_counter() - start:3f}s")
 
-data = [line.rstrip("\n") for line in inputfile]
+def first_solution(data: list):
+    countdict = {}
+    for line in data:
+        if not line:
+            continue
+        val = int(line)
+        if val not in countdict:
+            countdict[val] = 0
+        countdict[val] = countdict[val] + 1
+    highest = sorted(countdict, key=countdict.get, reverse=True)[:3]
+    lowest = sorted(countdict, key=countdict.get, reverse=False)[:3]
+    return math.prod(highest), math.prod(lowest)
 
-countdict = {}
+def second_solition(d: list):
+    counts = Counter(int(line) for line in d if line)
+    p1 = math.prod(nlargest(3, counts, key=counts.get))
+    p2 = math.prod(nsmallest(3, counts, key=counts.get))
 
-for line in data:
-    if not line:
-        continue
+    return p1,p2
 
-    val = int(line)
+def load_data(data = "test.txt"):
+    with open(HERE / data) as f:
+        return [line.rstrip("\n") for line in f]
 
-    if val not in countdict:
-        countdict[val] = 0
+with timed("Parsing"):
+    data = load_data("input.txt")
 
-    countdict[val] = countdict[val] + 1
+with timed("Old solution"):
+    old_p1, old_p2 = first_solution(data)
+    print(f"Part one: {old_p1}\nPart two: {old_p2}")
 
-highest = sorted(countdict, key=countdict.get, reverse=True)[:3]
-lowest = sorted(countdict, key=countdict.get, reverse=False)[:3]
-p1 = math.prod(highest)
-p2 = math.prod(lowest)
-end_time = time.perf_counter() - start_time
+with timed("Old solution"):
+    new_p1, new_p2 = first_solution(data)
+    print(f"Part one: {new_p1}\nPart two: {new_p2}")
 
-print(f"Part one: {p1}")
-print(f"Part two: {p2}")
-print(f"Time taken: {end_time:3f} s")
+assert (old_p1, old_p2) == (new_p1, new_p2), "solutions disagree!"
