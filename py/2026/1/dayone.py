@@ -1,23 +1,22 @@
-import time
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parents[2]))
+from utils.aoc import timed
+
 import math
 from collections import Counter
 from heapq import nlargest, nsmallest
-from contextlib import contextmanager
-from pathlib import Path
 
 HERE = Path(__file__).parent
 
-@contextmanager
-def timed(label):
-    start = time.perf_counter()
-    yield
-    print(f"{label}: {time.perf_counter() - start:3f}s")
+def load_data(filename = "test.txt"):
+    with open(HERE / filename) as f:
+        return f.read().split()
 
-def first_solution(data: list):
+def first_solution(d: list):
     countdict = {}
-    for line in data:
-        if not line:
-            continue
+    for line in d:
         val = int(line)
         if val not in countdict:
             countdict[val] = 0
@@ -26,26 +25,23 @@ def first_solution(data: list):
     lowest = sorted(countdict, key=countdict.get, reverse=False)[:3]
     return math.prod(highest), math.prod(lowest)
 
-def second_solition(d: list):
-    counts = Counter(int(line) for line in d if line)
+def second_solution(d: list):
+    counts = Counter(map(int,d))
     p1 = math.prod(nlargest(3, counts, key=counts.get))
     p2 = math.prod(nsmallest(3, counts, key=counts.get))
 
     return p1,p2
 
-def load_data(data = "test.txt"):
-    with open(HERE / data) as f:
-        return [line.rstrip("\n") for line in f]
+if __name__ == "__main__":
+    with timed("Parsing"):
+        data = load_data("input.txt")
 
-with timed("Parsing"):
-    data = load_data("input.txt")
+    with timed("Old solution"):
+        old_p1, old_p2 = first_solution(data)
+        print(f"Part one: {old_p1}\nPart two: {old_p2}")
 
-with timed("Old solution"):
-    old_p1, old_p2 = first_solution(data)
-    print(f"Part one: {old_p1}\nPart two: {old_p2}")
+    with timed("New solution"):
+        new_p1, new_p2 = second_solution(data)
+        print(f"Part one: {new_p1}\nPart two: {new_p2}")
 
-with timed("Old solution"):
-    new_p1, new_p2 = first_solution(data)
-    print(f"Part one: {new_p1}\nPart two: {new_p2}")
-
-assert (old_p1, old_p2) == (new_p1, new_p2), "solutions disagree!"
+    assert (old_p1, old_p2) == (new_p1, new_p2), "solutions disagree!"
