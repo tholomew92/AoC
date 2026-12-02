@@ -4,7 +4,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[2]))
 from utils.aoc import timed
 
-
 HERE = Path(__file__).parent
 
 ORDER = "roygbv"
@@ -44,6 +43,24 @@ def part_two(d: list):
 
     return p2
 
+def part_two_new(d: list):
+    instructions = d[0]
+    p2 = 0
+    prev_waypoint = "r"
+    remaining_waypoints = instructions
+    while remaining_waypoints:
+        prev_ind = ORDER.index(prev_waypoint)
+        for steps in reversed(range(6)):
+            ind = (prev_ind - (steps + 1)) % 6
+            waypoint = ORDER[ind]
+            if waypoint in remaining_waypoints:
+                prev_waypoint = waypoint
+                amount = remaining_waypoints.count(waypoint) - 1
+                p2 += ( steps + 1 ) + ( amount * 6 )
+                remaining_waypoints = remaining_waypoints.replace(waypoint, "")
+                break
+
+    return p2
 
 if __name__ == "__main__":
     with timed("Parsing"):
@@ -54,3 +71,6 @@ if __name__ == "__main__":
 
     with timed("Part Two"):
         print(f"Part Two: {part_two(data)}")
+
+    with timed("Part Two New"):
+        print(f"Part Two New: {part_two_new(data)}")
